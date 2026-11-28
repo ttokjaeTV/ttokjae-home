@@ -18,6 +18,7 @@
 /* 펼치는 목록 (공지 · FAQ 공용) */
 .acc-list { display: grid; gap: 12px; }
 .acc { background: var(--paper); border: 1.5px solid var(--red-line); border-radius: var(--r); overflow: hidden; }
+.acc { scroll-margin-top: 90px; } /* sticky 헤더(.bar 69px)에 해시 이동 때 가리지 않게 */
 .acc[hidden] { display: none; }
 .acc > summary { list-style: none; display: grid; grid-template-columns: 1fr 24px; grid-template-areas: "meta chev" "title chev"; gap: 4px 12px; align-items: center; padding: 16px 20px; cursor: pointer; }
 .acc > summary::-webkit-details-marker { display: none; }
@@ -51,6 +52,7 @@
 .ex b { color: var(--cocoa); }
 
 @media (max-width: 480px) {
+  .acc { scroll-margin-top: 116px; } /* 모바일 헤더 97px */
   .acc > summary { padding: 14px 16px; }
   .acc__body { padding: 4px 16px 18px; }
   .acc--qa > summary { padding-left: 42px; }
