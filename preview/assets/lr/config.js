@@ -22,6 +22,7 @@ window.LR_CONFIG = {
   // 회원가입 동의 항목의 [보기] 링크 (비우면 링크 없이 문구만)
   TERMS_URL: 'legal/terms.html',
   PRIVACY_URL: 'legal/privacy.html',
+  REFUND_URL: 'legal/refund.html',   // 내 강의실 '수강률(환불 기준)' 안내의 [환불 규정] 링크
 
   PURCHASE_URL: 'lectures-shop.html',
   HOME_URL: '',

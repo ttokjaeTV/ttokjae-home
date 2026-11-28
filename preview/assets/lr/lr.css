@@ -294,6 +294,19 @@ body.lr { margin: 0; }
 .lr .lr-subnav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
 .lr .lr-subnav .nav { margin-left: 0; }
 
+/* ---------- 수강률(환불 기준) 표시 — 약관 제10조 1호. '진도율'과 다른 값이라 따로 보여 준다 ---------- */
+.lr .refund-rate { margin: 0 22px 16px; padding: 11px 14px; border-radius: 12px; background: var(--bg-alt); box-shadow: inset 0 0 0 1px var(--border); }
+.lr .refund-rate__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+.lr .refund-rate__row b { font-size: 20px; font-weight: 900; letter-spacing: -.5px; color: var(--ink); }
+.lr .refund-rate p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-mute); }
+.lr .refund-rate a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.lr .refund-rate--dark { margin: 14px 0 0; background: rgba(251, 247, 240, .08); box-shadow: none; }
+.lr .refund-rate--dark .refund-rate__row { color: rgba(251, 247, 240, .8); }
+.lr .refund-rate--dark .refund-rate__row b { color: var(--yellow); }
+.lr .refund-rate--dark p { color: rgba(251, 247, 240, .7); }
+.lr .card-pad > .refund-rate { margin: 0 0 14px; }
+@media (max-width: 640px) { .lr .refund-rate { margin: 0 16px 14px; } .lr .refund-rate--dark { margin: 12px 0 0; } }
+
 /* ---------- 진도 막대 + 걸어가는 캐릭터 ---------- */
 .lr .lr-track { position: relative; height: 10px; border-radius: 99px; background: var(--bg-alt); margin-top: 8px; box-shadow: inset 0 0 0 1px var(--border); }
 .lr .lr-track__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent); transition: width .6s cubic-bezier(.2,.7,.2,1); }

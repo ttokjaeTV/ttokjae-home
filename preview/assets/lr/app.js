@@ -317,7 +317,16 @@
   function courseSummary(c) {
     var ls = lessonsOf(c.id), tot = 0, seen = 0, done = 0;
     ls.forEach(function (l) { var p = myProg(l.id); tot += l.duration_sec; seen += p ? Math.min(p.unique_sec, l.duration_sec) : 0; if (C.isComplete(p, l.duration_sec)) done++; });
-    return { ratio: tot ? seen / tot : 0, done: done, count: ls.length, total: tot };
+    return { ratio: tot ? seen / tot : 0, done: done, count: ls.length, total: tot, refund: refundRate(ls, myProg) };
+  }
+  // 약관(제10조 1호) 수강률. 환불 계산의 근거라서 '진도율'(영상 길이로 가중·90% 완료 표시)과 따로 계산한다. core.js courseRefundRate
+  function refundRate(ls, progOf) {
+    return C.courseRefundRate(ls.map(function (l) { var p = progOf(l.id); return { duration_sec: l.duration_sec, unique_sec: p ? p.unique_sec : 0 }; }));
+  }
+  function pct1(x) { return (Math.round(Math.max(0, Math.min(1, x || 0)) * 1000) / 10).toFixed(1); }
+  function refundBox(rate, dark) {
+    return '<div class="refund-rate' + (dark ? ' refund-rate--dark' : '') + '"><div class="refund-rate__row"><span>수강률(환불 기준)</span><b>' + pct1(rate) + '%</b></div>' +
+      '<p>회차별 같은 비중으로 계산합니다. 환불 시 이 수치를 씁니다 — <a href="' + esc(CFG.REFUND_URL || 'legal/refund.html') + '" target="_blank" rel="noopener">환불 규정</a></p></div>';
   }
 
   // 진도 막대. 설정에 캐릭터 그림이 있으면 진도만큼 걸어간다
@@ -344,7 +353,7 @@
     var sm = courseSummary(c);
     var period = !e ? '관리자 미리보기' : !e.expires_at ? '수강 기간 무제한' : '수강 기간 ' + fmtDate(e.expires_at) + '까지 · D-' + Math.max(0, daysLeft(e.expires_at));
     return '<div class="lr-head__txt"><p class="lr-head__k">' + esc(period) + '</p><h2 class="lr-head__t">' + esc(c.title) + '</h2></div>' +
-      '<div class="lr-head__prog"><div class="lr-head__nums"><b>' + pct(sm.ratio) + '%</b><span>' + sm.count + '강 중 ' + sm.done + '강 완료</span></div>' + trackHtml(sm.ratio, true) + '</div>';
+      '<div class="lr-head__prog"><div class="lr-head__nums"><b>' + pct(sm.ratio) + '%</b><span>' + sm.count + '강 중 ' + sm.done + '강 완료</span></div>' + trackHtml(sm.ratio, true) + refundBox(sm.refund, true) + '</div>';
   }
 
   function lessonRow(c, l, i, canWatch, side, currentId) {
@@ -438,7 +447,7 @@
     return '<section class="card course' + (can ? '' : ' locked') + '"><div class="course-head"><div><h2 class="course-title">' + esc(c.title) + '</h2>' +
       (c.description ? '<p class="course-desc">' + esc(c.description) + '</p>' : '') + '<div class="course-meta">' + meta + '</div></div>' +
       (can ? '<div class="course-progress"><div class="lsmall muted" style="font-weight:700">전체 진도 · 완료 ' + sm.done + '/' + sm.count + '강</div><b>' + pct(sm.ratio) + '%</b>' + trackHtml(sm.ratio) + '</div>' : '') +
-      '</div><div class="lessons">' + (ls.length ? lessonList(c, ls, can) : '<div class="empty">회차가 아직 없어요.</div>') + '</div>' +
+      '</div>' + (can ? refundBox(sm.refund) : '') + '<div class="lessons">' + (ls.length ? lessonList(c, ls, can) : '<div class="empty">회차가 아직 없어요.</div>') + '</div>' +
       (can ? '' : lockCta(x)) + '</section>';
   }
 
@@ -648,7 +657,8 @@
         if (p.first_watched_at && (!last || p.updated_at > last)) last = p.updated_at;
       }
     });
-    return { ratio: tot ? seen / tot : 0, done: done, count: ls.length, last: last };
+    var uprog = function (lessonId) { return A.progress.find(function (x) { return x.user_id === e.user_id && x.lesson_id === lessonId; }); };
+    return { ratio: tot ? seen / tot : 0, done: done, count: ls.length, last: last, refund: refundRate(ls, uprog) };
   }
 
   // ---------------------------------------------------------------- 관리자: 수강생
@@ -711,7 +721,7 @@
       '<input class="input grow" id="flt-q" placeholder="이름·이메일·메모 검색" value="' + esc(stuFilter.q) + '"><span class="spacer"></span>' +
       '<button class="lbtn lbtn-primary" id="btn-grant">+ 이용 권한 부여</button></div>' +
       '<p class="lsmall muted" style="margin:-4px 0 10px">회원 ' + rows.length + '명 · 한 회원이 가진 상품은 한 줄 안에 모아 보여요. 줄을 누르면 상품별 기간·시청 기록을 고칠 수 있어요.</p>' +
-      '<div class="tbl-wrap"><table class="tbl tbl-stu"><thead><tr><th>회원</th><th>상품</th><th>기간</th><th>진도율</th><th>상태</th><th>최근 시청</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl tbl-stu"><thead><tr><th>회원</th><th>상품</th><th>기간</th><th>진도율</th><th title="약관 제10조 기준 · 환불 처리용">수강률(환불)</th><th>상태</th><th>최근 시청</th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (r) {
         return '<tr class="click" data-uid="' + esc(r.uid) + '"><td><b>' + esc(r.u.name) + '</b><div class="tbl-email">' + esc(r.u.email) + '</div>' +
           (r.items.length > 1 ? '<div class="lsmall muted" style="margin-top:2px">상품 ' + r.items.length + '개</div>' : '') + '</td>' +
@@ -724,9 +734,10 @@
           '<td>' + cell(r, function (it) {
             return it.lec ? '<span class="stu-bar"><span class="pbar"><i style="width:' + pct(it.sm.ratio) + '%"></i></span></span><span class="lsmall" style="font-weight:800">' + pct(it.sm.ratio) + '%</span> <span class="lsmall muted">' + it.sm.done + '/' + it.sm.count + '</span>' : '<span class="muted">-</span>';
           }) + '</td>' +
+          '<td class="nowrap">' + cell(r, function (it) { return it.lec ? '<span class="lsmall" style="font-weight:800">' + pct1(it.sm.refund) + '%</span>' : '<span class="muted">-</span>'; }) + '</td>' +
           '<td>' + cell(r, function (it) { return stLabel[it.st] || ''; }) + '</td>' +
           '<td class="nowrap">' + (r.last ? ago(r.last) : r.items.some(function (it) { return it.lec; }) ? '<span class="muted">시청 전</span>' : '<span class="muted">-</span>') + '</td></tr>';
-      }).join('') : '<tr><td colspan="6" class="empty">조건에 맞는 회원이 없어요.</td></tr>') +
+      }).join('') : '<tr><td colspan="7" class="empty">조건에 맞는 회원이 없어요.</td></tr>') +
       '</tbody></table></div></div>';
 
     if (A.invites.length) {
@@ -838,7 +849,7 @@
         html += '</section>';
         return;
       }
-      html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>회차</th><th>진도율</th><th class="num">사용 / 최대</th><th class="num">이어보기 위치</th><th>최근 시청</th><th></th></tr></thead><tbody>' +
+      html += refundBox(enrSummary(e).refund) + '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>회차</th><th>진도율</th><th class="num">사용 / 최대</th><th class="num">이어보기 위치</th><th>최근 시청</th><th></th></tr></thead><tbody>' +
         ls.map(function (l, i) {
           var p = A.progress.find(function (x) { return x.user_id === uid && x.lesson_id === l.id; });
           var used = C.viewsUsed(p && p.played_sec, l.duration_sec), lim = C.viewLimit(c, p);

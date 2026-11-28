@@ -12,6 +12,7 @@
     MAX_RATE: 2,          // 허용 최대 배속 (Vimeo 최대 2배속)
     SLACK_SEC: 3,         // 네트워크 지연 여유
     COMPLETE_RATIO: 0.9,  // 중복 없이 90% 이상 보면 '완료'
+    REFUND_END_SLACK_SEC: 2, // 약관 수강률: 영상 끝 2초 이내만 남기면 '끝까지 봄'(영상 길이 반올림·끝 구간 기록 오차 흡수)
     BEAT_SEC: 10,         // 시청 기록 전송 주기
     MAX_SEGMENTS: 50      // 한 번에 받는 구간 수 상한
   };
@@ -98,6 +99,24 @@
     return !!progress && duration > 0 && (progress.unique_sec || 0) >= duration * RULES.COMPLETE_RATIO;
   }
 
+  /**
+   * 약관(제10조 1호) 수강률. 환불 계산의 근거라서 '완료'(isComplete, 90%)와 따로 계산한다.
+   * 전체 100%를 회차 수로 똑같이 나누고(영상 길이로 가중하지 않음), 회차마다
+   * 끝까지 봤으면 1, 아니면 (중복 없이 본 시간 ÷ 영상 길이). 같은 구간 반복은 unique_sec 에서 이미 한 번만 센다.
+   * @param items [{ duration_sec, unique_sec }, ...] 과정의 모든 회차 (안 본 회차는 unique_sec 0)
+   * @returns 0~1
+   */
+  function courseRefundRate(items) {
+    if (!items || !items.length) return 0;
+    var sum = 0;
+    items.forEach(function (it) {
+      var d = Number(it.duration_sec) || 0, u = Math.max(0, Number(it.unique_sec) || 0);
+      if (d <= 0) return;
+      sum += u >= d - RULES.REFUND_END_SLACK_SEC ? 1 : u / d;
+    });
+    return sum / items.length;
+  }
+
   /** 영상을 bins 칸으로 나눠 각 칸을 얼마나 봤는지(0~1) */
   function coverage(ranges, duration, bins) {
     var out = [];
@@ -141,7 +160,7 @@
   var api = {
     RULES: RULES, mergeRanges: mergeRanges, rangesTotal: rangesTotal,
     applySegments: applySegments, viewsUsed: viewsUsed, viewLimit: viewLimit,
-    remainingSec: remainingSec, isComplete: isComplete, coverage: coverage,
+    remainingSec: remainingSec, isComplete: isComplete, courseRefundRate: courseRefundRate, coverage: coverage,
     fmtTime: fmtTime, fmtMinutes: fmtMinutes, parseVimeo: parseVimeo, r1: r1
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
