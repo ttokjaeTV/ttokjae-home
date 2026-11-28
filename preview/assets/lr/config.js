@@ -26,5 +26,5 @@ window.LR_CONFIG = {
   PURCHASE_URL: 'lectures-shop.html',
   HOME_URL: '',
 
-  CONTACT_TEXT: '추가 시청이 필요하면 카페 1:1 문의로 연락 주세요.'
+  CONTACT_TEXT: '추가 시청이 필요하면 이메일(cdj2company@gmail.com)로 연락 주세요.'
 };
