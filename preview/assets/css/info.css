@@ -1,0 +1,63 @@
+/* 공지사항 · 자주 묻는 질문 (notice.html · faq.html)
+   4안 공통 CSS(tj.css · v3-sub.css · shell.css · shop.css) 위에 얹는 얇은 한 장. 새 색은 만들지 않는다. */
+.info { max-width: 820px; margin: 0 auto; padding: 24px var(--gut) 72px; }
+.info__head { margin: 8px 0 28px; }
+.info__t { margin-top: 8px; font-size: clamp(28px, 4vw, 38px); font-weight: 900; letter-spacing: -.045em; line-height: 1.25; color: var(--cocoa); }
+.info__sub { margin-top: 12px; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
+.info__count { margin: 0 0 12px; font-size: 14px; color: var(--ink-3); }
+.info__more { margin-top: 28px; padding: 18px 20px; border-radius: var(--r); background: var(--cream); border: 1px solid var(--line); font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+.info__more a { color: var(--red); font-weight: 700; text-underline-offset: 3px; }
+
+/* 분류 탭 (faq) */
+.ftabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.ftab { appearance: none; font: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -.02em; color: var(--ink-2); background: var(--paper); border: 1.5px solid var(--line); border-radius: 999px; padding: 9px 16px; min-height: 40px; cursor: pointer; }
+.ftab:hover { border-color: var(--red); color: var(--red); }
+.ftab[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.ftab:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+/* 펼치는 목록 (공지 · FAQ 공용) */
+.acc-list { display: grid; gap: 12px; }
+.acc { background: var(--paper); border: 1.5px solid var(--red-line); border-radius: var(--r); overflow: hidden; }
+.acc[hidden] { display: none; }
+.acc > summary { list-style: none; display: grid; grid-template-columns: 1fr 24px; grid-template-areas: "meta chev" "title chev"; gap: 4px 12px; align-items: center; padding: 16px 20px; cursor: pointer; }
+.acc > summary::-webkit-details-marker { display: none; }
+.acc > summary:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.acc > summary::after { content: ''; grid-area: chev; width: 9px; height: 9px; justify-self: center; border-right: 2.5px solid var(--ink-3); border-bottom: 2.5px solid var(--ink-3); transform: rotate(45deg); transition: transform .2s; }
+.acc[open] > summary::after { transform: rotate(-135deg); }
+.acc__meta { grid-area: meta; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-3); }
+.acc__tag { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--red); border: 1px solid var(--red-line); border-radius: 999px; padding: 2px 10px; background: var(--cream); }
+.acc__t { grid-area: title; font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.5; color: var(--ink); }
+.acc__body { padding: 6px 20px 22px; border-top: 1px solid var(--red-line); font-size: 15px; line-height: 1.8; color: var(--ink-2); }
+.acc__body > * + * { margin-top: 12px; }
+.acc__body h4 { margin-top: 20px; font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; color: var(--cocoa); }
+.acc__body ul { list-style: disc; padding-left: 1.3em; }
+.acc__body ol { list-style: decimal; padding-left: 1.3em; }
+.acc__body li + li { margin-top: 4px; }
+.acc__body a { color: var(--red); font-weight: 600; text-underline-offset: 3px; }
+.acc__body .small { font-size: 13.5px; color: var(--ink-3); }
+
+/* FAQ 질문 모양: 질문은 빨강 Q. */
+.acc--qa > summary { grid-template-areas: "title chev"; padding-left: 46px; position: relative; }
+.acc--qa > summary::before { content: 'Q.'; position: absolute; left: 20px; top: 16px; font-weight: 800; color: var(--red); line-height: 1.5; }
+.acc--qa .acc__t { color: var(--red); font-size: 16px; font-weight: 700; }
+.acc--qa .acc__body { padding-left: 46px; position: relative; }
+.acc--qa .acc__body::before { content: 'A.'; position: absolute; left: 20px; top: 12px; font-weight: 800; color: var(--ink); }
+
+/* 표 · 계산 예시 */
+.itbl { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.65; }
+.itbl th, .itbl td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1px solid var(--line); }
+.itbl th { width: 34%; background: var(--cream); color: var(--cocoa); font-weight: 700; }
+.ex { padding: 14px 16px; border-radius: 12px; background: var(--cream); border: 1px solid var(--line); font-size: 14.5px; line-height: 1.75; }
+.ex b { color: var(--cocoa); }
+
+@media (max-width: 480px) {
+  .acc > summary { padding: 14px 16px; }
+  .acc__body { padding: 4px 16px 18px; }
+  .acc--qa > summary { padding-left: 42px; }
+  .acc--qa > summary::before { left: 16px; top: 14px; }
+  .acc--qa .acc__body { padding-left: 42px; }
+  .acc--qa .acc__body::before { left: 16px; }
+  .acc__t { font-size: 16px; }
+  .itbl th { width: 38%; }
+  .itbl th, .itbl td { padding: 8px 10px; }
+}
