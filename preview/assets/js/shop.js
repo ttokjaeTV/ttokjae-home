@@ -108,21 +108,19 @@ window.TJ_SHOP = (function () {
   var P = {
     lec:   { name: '평생 마르지 않는 월 현금흐름 포트폴리오 완성반', kind: '온라인 강의 · 5주 과정', price: 298000, url: 'lectures-shop.html' },
     eb:    { name: '평생 돈 걱정 없는 노후자금 시스템 만들기 노하우', kind: '전자책 · PDF 410쪽', price: 89000, url: 'ebooks-shop.html' },
-    us:    { name: '미국주식 기초반', kind: '온라인 강의', price: 129000, url: 'usstock-shop.html' },
-    tools: { name: '투자 Tool 멤버십', kind: '멤버십 · 월 구독', price: 8900, url: 'tools-shop.html', monthly: true }
+    us:    { name: '미국주식 기초반', kind: '온라인 강의', price: 129000, url: 'usstock-shop.html' }
   };
   var BUNDLE = { 'eb+us': [198000, 9], 'eb+lec': [349000, 10], 'lec+us': [379000, 11], 'eb+lec+us': [449000, 13] };
-  var ORDER = ['lec', 'eb', 'us', 'tools'];
+  var ORDER = ['lec', 'eb', 'us'];
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
-  function norm(keys) {   /* 순서 정리 · 중복 제거 · 멤버십은 따로 결제 */
-    var k = ORDER.filter(function (x) { return keys.indexOf(x) > -1; });
-    return k.indexOf('tools') > -1 && k.length > 1 ? k.filter(function (x) { return x !== 'tools'; }) : k;
+  function norm(keys) {   /* 순서 정리 · 중복 제거 */
+    return ORDER.filter(function (x) { return keys.indexOf(x) > -1; });
   }
   function quote(keys) {
     keys = norm(keys);
     var sum = keys.reduce(function (a, k) { return a + P[k].price; }, 0);
     var b = BUNDLE[keys.slice().sort().join('+')];
-    return { keys: keys, sum: sum, pay: b ? b[0] : sum, rate: b ? b[1] : 0, off: b ? sum - b[0] : 0, monthly: keys.length === 1 && !!P[keys[0]].monthly };
+    return { keys: keys, sum: sum, pay: b ? b[0] : sum, rate: b ? b[1] : 0, off: b ? sum - b[0] : 0 };
   }
   function link(keys) { return 'checkout.html?items=' + norm(keys).join(','); }
   return { P: P, BUNDLE: BUNDLE, won: won, norm: norm, quote: quote, link: link };
@@ -181,35 +179,30 @@ window.TJ_SHOP = (function () {
   var keys = S.norm(((new URLSearchParams(location.search)).get('items') || 'lec').split(',').filter(function (k) { return S.P[k]; }));
   if (!keys.length) keys = ['lec'];
   var list = $('[data-co-items]'), adds = $('[data-co-adds]'), sum = $('[data-co-sum]'), payBtn = $('[data-co-pay]'), msg = $('[data-co-msg]');
-  var THUMB = { lec: '<span class="co-th co-th--lec">월 현금흐름<br>포트폴리오</span>', eb: '<span class="co-th co-th--eb"><img src="assets/img/ebook-cover-flat.webp" alt="" width="600" height="900"></span>', us: '<span class="co-th co-th--us">US</span>', tools: '<span class="co-th co-th--tools">TOOL</span>' };
+  var THUMB = { lec: '<span class="co-th co-th--lec">월 현금흐름<br>포트폴리오</span>', eb: '<span class="co-th co-th--eb"><img src="assets/img/ebook-cover-flat.webp" alt="" width="600" height="900"></span>', us: '<span class="co-th co-th--us">US</span>' };
   function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 
   function draw() {
     var q = S.quote(keys); keys = q.keys;
     history.replaceState(null, '', S.link(keys));
-    root.classList.toggle('is-monthly', q.monthly);
-    /* 멤버십(정기결제)은 카드만, 정기결제 동의 줄은 멤버십일 때만 */
-    Array.prototype.forEach.call(root.querySelectorAll('.co-m--once'), function (el) { el.hidden = q.monthly; if (q.monthly) el.querySelector('input').checked = false; });
-    $('.co-agree--monthly').hidden = !q.monthly;
-    $('.co-mnote').hidden = !q.monthly;
     list.innerHTML = keys.map(function (k) {
       var p = S.P[k];
       return '<li class="co-item">' + THUMB[k] + '<span class="co-item__b"><span class="co-item__k">' + esc(p.kind) + '</span><a class="co-item__n" href="' + p.url + '">' + esc(p.name) + '</a></span>' +
-        '<span class="co-item__v">' + (p.monthly ? '월 ' : '') + S.won(p.price) + '</span>' +
+        '<span class="co-item__v">' + S.won(p.price) + '</span>' +
         (keys.length > 1 ? '<button class="co-item__x" type="button" data-rm="' + k + '" aria-label="' + esc(p.name) + ' 빼기">×</button>' : '') + '</li>';
     }).join('');
-    /* 함께 담으면 할인 — 멤버십 주문에는 묶음이 없다 */
-    var rest = q.monthly ? [] : ['lec', 'eb', 'us'].filter(function (k) { return keys.indexOf(k) < 0; });
+    /* 함께 담으면 할인 */
+    var rest = ['lec', 'eb', 'us'].filter(function (k) { return keys.indexOf(k) < 0; });
     adds.hidden = !rest.length;
     adds.querySelector('[data-co-add-list]').innerHTML = rest.map(function (k) {
       var n = S.quote(keys.concat(k));
       return '<button class="co-add" type="button" data-add="' + k + '"><span class="co-add__plus" aria-hidden="true">+</span><span class="co-add__n">' + esc(S.P[k].name) + '<small>함께 담으면 ' + S.won(n.pay) + (n.rate ? ' · ' + n.rate + '% 할인' : '') + '</small></span><span class="co-add__v">+' + S.won(n.pay - q.pay) + '</span></button>';
     }).join('');
     sum.innerHTML =
-      '<div class="co-sum__row"><span>상품 금액</span><span>' + (q.monthly ? '월 ' : '') + S.won(q.sum) + '</span></div>' +
+      '<div class="co-sum__row"><span>상품 금액</span><span>' + S.won(q.sum) + '</span></div>' +
       (q.rate ? '<div class="co-sum__row co-sum__row--off"><span>묶음 할인 ' + q.rate + '%</span><span>−' + S.won(q.off) + '</span></div>' : '') +
-      '<div class="co-sum__total"><span>' + (q.monthly ? '매월 결제 금액' : '최종 결제 금액') + '</span><b>' + (q.monthly ? '월 ' : '') + S.won(q.pay) + '</b></div>';
-    payBtn.textContent = (q.monthly ? '월 ' : '') + S.won(q.pay) + ' 결제하기';
+      '<div class="co-sum__total"><span>최종 결제 금액</span><b>' + S.won(q.pay) + '</b></div>';
+    payBtn.textContent = S.won(q.pay) + ' 결제하기';
     check();
   }
 
@@ -228,10 +221,10 @@ window.TJ_SHOP = (function () {
 
   function pay() {
     var q = S.quote(keys);
-    var order = { items: q.keys, amount: q.pay, monthly: q.monthly, name: $('#co-name').value.trim(), email: $('#co-email').value.trim(), method: $('input[name="co-method"]:checked').value };
+    var order = { items: q.keys, amount: q.pay, name: $('#co-name').value.trim(), email: $('#co-email').value.trim(), method: $('input[name="co-method"]:checked').value };
     /* ▼ PG 연결 자리 — 결제창 호출 → 성공 시 서버에서 금액 재확인 → 강의실 권한 부여 */
     msg.hidden = false;
-    msg.innerHTML = '<b>아직 결제 기능이 연결되지 않았어요.</b> 결제대행사(PG) 연결 후 이 버튼에서 결제창이 열립니다.<br><small>주문 내용: ' + order.items.map(function (k) { return esc(S.P[k].name); }).join(' + ') + ' · ' + (order.monthly ? '월 ' : '') + S.won(order.amount) + '</small>';
+    msg.innerHTML = '<b>아직 결제 기능이 연결되지 않았어요.</b> 결제대행사(PG) 연결 후 이 버튼에서 결제창이 열립니다.<br><small>주문 내용: ' + order.items.map(function (k) { return esc(S.P[k].name); }).join(' + ') + ' · ' + S.won(order.amount) + '</small>';
   }
 
   root.addEventListener('click', function (e) {
