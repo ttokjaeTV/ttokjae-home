@@ -106,7 +106,7 @@
    가격 · 묶음가를 바꿀 때는 여기와 함께 각 상세의 표시 가격 · 묶음 칸 문구 · index.html 묶음 표(.bset)도 고친다. */
 window.TJ_SHOP = (function () {
   var P = {
-    lec:   { name: '평생 마르지 않는 월 현금흐름 포트폴리오 완성반', kind: '온라인 강의 · 5주 과정', price: 298000, url: 'lectures-shop.html' },
+    lec:   { name: '평생 마르지 않는 월 현금흐름 포트폴리오 완성반', kind: '온라인 강의', price: 298000, url: 'lectures-shop.html' },
     eb:    { name: '평생 돈 걱정 없는 노후자금 시스템 만들기 노하우', kind: '전자책 · PDF 410쪽', price: 89000, url: 'ebooks-shop.html' },
     us:    { name: '미국주식 기초반', kind: '온라인 강의', price: 129000, url: 'usstock-shop.html' }
   };
